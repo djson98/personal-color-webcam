@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f0ea" />
+    <title>컬러 드레이핑 스튜디오 — 웹캠</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=7" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand"><span>CF</span><strong>컬러 드레이핑 스튜디오</strong><em>WEBCAM</em></div>
+        <p>창가의 자연광에서 메이크업을 최소화하고 사용해 보세요.</p>
+        <span class="online-badge">PRIVATE CAMERA</span>
+      </header>
+
+      <section class="workspace">
+        <aside class="controls">
+          <p class="eyebrow">CAMERA SETUP</p>
+          <h1>내 얼굴로 실습하기</h1>
+          <p class="description">카메라는 이 브라우저 안에서만 표시되며 서버에 저장하거나 전송하지 않아요.</p>
+
+          <button class="primary" id="cameraButton"><span class="camera-dot"></span> 카메라 켜기</button>
+          <button class="secondary" id="freezeButton" disabled>사진으로 잠시 고정</button>
+
+          <div class="control-group">
+            <div class="label"><strong>천 높이</strong><output id="heightOutput">64%</output></div>
+            <input id="drapeHeight" type="range" min="42" max="78" value="64" />
+            <div class="range-copy"><span>위로</span><span>아래로</span></div>
+          </div>
+          <div class="control-group">
+            <div class="label"><strong>천 너비</strong><output id="widthOutput">104%</output></div>
+            <input id="drapeWidth" type="range" min="70" max="125" value="104" />
+            <div class="range-copy"><span>좁게</span><span>넓게</span></div>
+          </div>
+          <div class="control-group">
+            <div class="label"><strong>천 색 반사</strong><output id="reflectionOutput">18%</output></div>
+            <input id="reflectionStrength" type="range" min="0" max="45" value="18" />
+            <div class="range-copy"><span>반사 없음</span><span>강하게</span></div>
+          </div>
+          <div class="control-group switch-row">
+            <div><strong>거울 모드</strong><small>좌우를 거울처럼 표시</small></div>
+            <button class="switch on" id="mirrorButton" role="switch" aria-checked="true"><span></span></button>
+          </div>
+          <div class="tips">
+            <strong>정확하게 비교하려면</strong>
+            <ul><li>얼굴 정면에 흰색 조명을 사용해요.</li><li>카메라 자동 보정은 결과에 영향을 줘요.</li><li>천보다 얼굴의 그림자를 먼저 봐요.</li></ul>
+          </div>
+        </aside>
+
+        <section class="camera-area">
+          <div class="stage-toolbar">
+            <div><p class="eyebrow">LIVE DRAPING</p><h2 id="activeName">천을 끌어다 대보세요</h2></div>
+            <div><button id="previousButton" disabled>이전 천</button><button id="clearButton">천 치우기</button></div>
+          </div>
+          <div class="slot-switch" id="slotSwitch" hidden>
+            <span>지금 고를 위치</span><button class="active" data-slot="inner">이너</button><button data-slot="outer">아우터</button>
+          </div>
+
+          <div class="camera-stage mirror" id="cameraStage">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="snapshot" hidden></canvas>
+            <div class="camera-placeholder" id="placeholder">
+              <span class="camera-icon">◉</span>
+              <strong>카메라가 꺼져 있어요</strong>
+              <p>왼쪽의 ‘카메라 켜기’를 눌러 주세요.</p>
+            </div>
+            <div class="face-guide" aria-hidden="true"></div>
+            <div class="color-reflection" id="colorReflection" hidden></div>
+            <div class="drop-message" id="dropMessage"><span>↓</span> 이곳으로 천을 끌어놓으세요</div>
+            <div class="drape" id="drape" hidden>
+              <i></i><i></i><i></i><b id="fabricTag"></b>
+            </div>
+            <div class="outer-drape" id="outerDrape" hidden>
+              <i class="outer-left"></i><i class="outer-right"></i><b id="outerTag"></b>
+            </div>
+          </div>
+          <div class="observe"><span>얼굴에서 확인하기</span><button>피부 균일함</button><button>다크서클</button><button>턱선</button><button>입술 생기</button></div>
+        </section>
+
+        <section class="library">
+        <div class="library-title"><div><p class="eyebrow">FABRIC LIBRARY</p><h2>드레이핑 천 보관함 <small id="fabricCount">77</small></h2></div><p>계절·온도·명도·채도를 조합해서 비교해 보세요.</p></div>
+        <div class="contrast-menu" id="contrastMenu">
+          <strong>대비감</strong>
+          <div><button class="active" data-contrast="single">단일 천</button><button data-contrast="high-low">밝은 이너 + 어두운 아우터</button><button data-contrast="low-high">어두운 이너 + 밝은 아우터</button><button data-contrast="custom">직접 조합</button></div>
+          <small id="contrastDescription">한 장의 천으로 얼굴 변화를 관찰해요.</small>
+        </div>
+        <div class="filter-groups" id="filters">
+          <nav class="filters" aria-label="분류 필터"><strong>분류</strong><button class="active" data-type="season" data-value="all">전체</button><button data-type="season" data-value="spring">봄</button><button data-type="season" data-value="summer">여름</button><button data-type="season" data-value="autumn">가을</button><button data-type="season" data-value="winter">겨울</button><button data-type="season" data-value="achromatic">무채색</button></nav>
+          <nav class="filters" aria-label="온도 필터"><strong>온도</strong><button class="active" data-type="tone" data-value="all">전체</button><button data-type="tone" data-value="warm">웜</button><button data-type="tone" data-value="cool">쿨</button></nav>
+          <nav class="filters" aria-label="명도 필터"><strong>명도</strong><button class="active" data-type="value" data-value="all">전체</button><button data-type="value" data-value="high">고명도</button><button data-type="value" data-value="middle">중명도</button><button data-type="value" data-value="low">저명도</button></nav>
+          <nav class="filters" aria-label="채도 필터"><strong>채도</strong><button class="active" data-type="chroma" data-value="all">전체</button><button data-type="chroma" data-value="high">고채도</button><button data-type="chroma" data-value="middle">중채도</button><button data-type="chroma" data-value="low">저채도</button></nav>
+        </div>
+        <div class="fabric-grid" id="fabricGrid"></div>
+        </section>
+      </section>
+    </main>
+    <div class="drag-ghost" id="dragGhost" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+    <script src="app.js?v=12"></script>
+  </body>
+</html>
